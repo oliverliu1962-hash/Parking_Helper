@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Parking helper</title>
+<meta name="claude:search" content="Parking helper for phones, in English and Traditional Chinese. Practise reversing a van seen from above in four levels with distance beeps. The installed copy also watches a rear-facing phone camera for people and vehicles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b57c4"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--blue:#0b57c4;--deep:#083f90;--ink:#10151b;--paper:#fff;--yel:#ffd21f}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blue);color:#fff;font:16px/1.5 "Overpass","Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:700;min-height:48px;border:0;border-radius:8px;padding:10px 16px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff9}
+section[hidden],[hidden]{display:none!important}
+.wrap{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section id="home"><style>
+#home header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#home .p{width:52px;height:52px;border:3px solid #fff;border-radius:9px;font:800 36px/48px "Overpass",system-ui;text-align:center}
+#home h1{font-size:36px;line-height:1.08;margin:20px 0 8px;font-weight:800}
+#home .lead{margin:0 0 20px;max-width:34em}
+.bays{display:grid;border-top:4px solid #fff}
+.bays>*{display:block;width:100%;text-align:start;background:transparent;color:#fff;border-radius:0;border:solid #fff;border-width:0 0 4px 4px;padding:16px;font-weight:400;cursor:pointer}
+.bays b{display:block;font-size:22px;line-height:1.25}.bays>*:active{background:var(--deep)}
+.bays input{position:absolute;opacity:0;width:1px;height:1px}
+.warn{background:var(--yel);color:var(--ink);padding:14px 16px;margin:20px 0;font-weight:600}
+#off{margin:0 0 6px}#bar{height:8px;background:var(--deep)}#bar i{display:block;height:100%;width:0;background:#fff}
+</style><div class="wrap">
+<header><div class="p" aria-hidden="true">P</div><button id="lang" class="ghost"></button></header>
+<h1 data-t="title"></h1><p class="lead" data-t="lead"></p>
+<div class="bays">
+<button id="goSim"><b data-t="goSim"></b><span data-t="goSim2"></span></button>
+<button id="goCam"><b data-t="goCam"></b><span data-t="goCam2"></span></button>
+<label id="goPhoto"><b data-t="goPhoto"></b><span data-t="goPhoto2"></span><input id="file" type="file" accept="image/*"></label>
+<button id="goHelp"><b data-t="help"></b></button>
+</div>
+<p class="warn" data-t="silence"></p>
+<p id="off" role="status"></p><div id="bar" hidden><i></i></div>
+</div></section>
+
+<section id="sim" hidden><style>
+#sim{position:fixed;inset:0;display:flex;flex-direction:column;background:#33373c;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#sim .top{display:flex;gap:8px;align-items:center;padding:8px}#sim .top b{flex:1;font-size:18px;line-height:1.2}
+#sim .top button,#cam .top button{min-height:44px;padding:8px 12px}
+#field{position:relative;flex:1;min-height:0}#road{position:absolute;inset:0;width:100%;height:100%}
+#msg{margin:0 8px 8px;min-height:40px;padding:8px 12px;background:#fff;color:var(--ink);font-weight:600;text-align:center}
+#msg.good{background:#1d8a43;color:#fff}#msg.bad{background:#c4231b;color:#fff}
+#seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 8px 0}#seg button{min-height:44px;background:#565c63;color:#fff;border-radius:6px;padding:6px}#seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+#read{margin:0;padding:6px 12px;min-height:38px;text-align:center;font-weight:700}#read.z1{background:#1d8a43}#read.z2{background:var(--yel);color:var(--ink)}#read.z3{background:#c4231b}
+.steer{display:flex;align-items:center;gap:10px;padding:8px 12px 0}.steer input{flex:1;height:44px;accent-color:#fff}.steer button{min-height:44px;padding:8px 12px}
+.pedals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px}.pedals button{min-height:60px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:6px}#rev{background:var(--yel)}
+@media(orientation:landscape) and (max-height:560px){#sim{display:grid;grid-template:auto auto auto auto auto 1fr/minmax(0,1fr) minmax(0,1fr)}#field{grid-row:1/7;grid-column:1}#sim>:not(#field):not(style){grid-column:2}}
+</style>
+<div class="top"><button id="simBack" class="ghost" data-t="back"></button><b id="lvName"></b><button id="lvNext" class="ghost" data-t="next"></button></div>
+<p id="msg" role="status"></p>
+<div id="field"><canvas id="road" role="img" aria-label="Van seen from above"></canvas></div>
+<div id="seg"><button id="mS" data-t="sensor" aria-pressed="true"></button><button id="mC" data-t="camera" aria-pressed="false"></button></div>
+<p id="read"></p>
+<div class="steer"><input id="wheel" type="range" min="-1" max="1" step="0.02" value="0"><button id="mid" class="ghost" data-t="straight"></button></div>
+<div class="pedals"><button id="rev" data-t="rev"></button><button id="fwd" data-t="fwd"></button><button id="fin" data-t="done"></button></div>
+</section>
+
+<section id="cam" hidden><style>
+#cam{position:fixed;inset:0;background:#000;display:flex;flex-direction:column}#view{position:relative;flex:1}#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#over{touch-action:none}
+#cam .top{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);padding:8px;display:flex;gap:8px}
+#big{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;text-align:right;background:#000b;padding:8px 14px;max-width:62%;border-right:10px solid #888}
+#big b{display:block;font-size:30px;line-height:1.1}#big span{font-size:14px}#big.z1{border-color:#3fd169}#big.z2{border-color:var(--yel)}#big.z3{background:#c4231b;border-color:#fff}
+#big.fail{left:0;right:0;top:0;bottom:0;max-width:none;background:#c4231b;border:0;display:grid;place-content:center;text-align:center}
+#foot{background:#15181b;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}#info{margin:0 0 8px;font-size:15px}
+#foot div{display:flex;gap:8px;flex-wrap:wrap}#foot div button{flex:1}#cStart{background:var(--yel)}
+#cam button.ghost{background:#000b}#bat{margin:0 0 8px;font-size:15px;font-weight:700}#bat.low{background:var(--yel);color:var(--ink);padding:4px 8px}
+@media(orientation:landscape){#cam{flex-direction:row}#foot{width:min(34%,280px);overflow:auto;padding-top:12px;padding-right:calc(12px + env(safe-area-inset-right))}#foot div{flex-direction:column}#foot div button{flex:none}}
+</style>
+<div id="view"><video id="vid" playsinline muted></video><img id="pic" alt="" hidden><canvas id="over"></canvas>
+<div id="big" role="status" hidden><b></b><span></span></div>
+<div class="top"><button id="camBack" class="ghost" data-t="back"></button></div></div>
+<div id="foot"><p id="bat" hidden></p><p id="info"></p><div><button id="cLines" class="ghost" data-t="setLines"></button><button id="cStart" data-t="start"></button><button id="cSave" data-t="save"></button><button id="cCancel" class="ghost" data-t="cancel"></button><button id="cStop" data-t="stop"></button></div></div>
+</section>
+
+<section id="helpv" hidden><style>#helpv h2{font-size:32px;line-height:1.1;margin:20px 0 12px}#helpv li{margin:0 0 12px}#helpv ol,#helpv ul{padding-left:1.4em}</style><div class="wrap">
+<button id="helpBack" class="ghost" data-t="back"></button><h2 data-t="helpT"></h2><ol id="hl"></ol><h2 data-t="helpS"></h2><ul id="hb"></ul><p class="warn" data-t="silence"></p></div></section>
+
+<script src="files.js"></script><script src="strings.js"></script><script src="core.js"></script><script src="sim.js"></script><script src="camera.js"></script><script src="app.js"></script>
+</body></html>
